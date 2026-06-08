@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotify UX Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0A0A0F;--surface:#12121A;--card:#1A1A26;--border:#2A2A3E;
+    --accent:#6C63FF;--accent-soft:#9D97FF;--accent-glow:rgba(108,99,255,0.15);
+    --green:#1DB954;--amber:#F59E0B;--red:#EF4444;
+    --text:#F0EFF8;--muted:#8B8AA8;--dim:#5A5970;
+  }
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  h1,h2,h3,h4{font-family:'Syne',sans-serif}
+  .mono{font-family:'Space Mono',monospace}
+
+  /* Header */
+  .header{
+    background:linear-gradient(180deg,#14141F 0%,var(--bg) 100%);
+    border-bottom:1px solid var(--border);padding:40px 32px 32px;
+    position:sticky;top:0;z-index:50;backdrop-filter:blur(20px);
+  }
+  .header-inner{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
+  .header-eyebrow{font-size:10px;letter-spacing:.2em;color:var(--dim);font-family:'Space Mono',monospace;margin-bottom:8px;text-transform:uppercase}
+  .header-title{font-size:clamp(22px,4vw,34px);font-weight:800;background:linear-gradient(135deg,var(--text),var(--accent-soft));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+  .header-sub{font-size:14px;color:var(--muted);margin-top:4px}
+
+  /* Tags */
+  .tag{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;margin-bottom:4px}
+
+  /* Main */
+  .main{max-width:960px;margin:0 auto;padding:32px 24px}
+
+  /* Nav */
+  .nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:40px;background:var(--surface);padding:8px;border-radius:12px;border:1px solid var(--border)}
+  .nav-btn{padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:'Space Mono',monospace;background:transparent;color:var(--muted);transition:all .2s;letter-spacing:.02em}
+  .nav-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-soft));color:#fff}
+  .nav-btn:hover:not(.active){color:var(--text)}
+
+  /* Section title */
+  .section-eyebrow{font-size:11px;letter-spacing:.18em;color:var(--accent-soft);font-family:'Space Mono',monospace;margin-bottom:6px}
+  .section-title{font-size:26px;font-weight:800;color:var(--text);margin:0;line-height:1.2}
+  .section-bar{width:40px;height:3px;background:linear-gradient(90deg,var(--accent),transparent);margin-top:12px;border-radius:2px;margin-bottom:32px}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+  .card-gradient{background:linear-gradient(135deg,var(--card),#1E1E2E)}
+
+  /* Grid helpers */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+
+  /* Metric stat cards */
+  .stat-val{font-size:24px;font-weight:800;font-family:'Syne',sans-serif;color:var(--green)}
+  .stat-label{font-size:13px;font-weight:600;color:var(--text);margin-top:2px}
+  .stat-sub{font-size:11px;color:var(--dim)}
+
+  /* Issue card */
+  .issue-card{border-left:3px solid;padding-left:20px;background:var(--card);border-radius:12px;padding:24px;padding-left:20px;margin-bottom:16px;border:1px solid var(--border)}
+  .issue-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .issue-title{font-weight:700;font-size:15px;color:var(--text);font-family:'Syne',sans-serif}
+  .issue-desc{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.7}
+  .issue-principle{font-size:12px;color:var(--accent-soft);font-family:'Space Mono',monospace}
+
+  /* Before/after */
+  .before-after{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .state-box{border-radius:8px;padding:14px}
+  .state-label{font-size:10px;font-weight:700;letter-spacing:.1em;font-family:'Space Mono',monospace;margin-bottom:6px}
+  .state-text{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+  .state-current{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2)}
+  .state-current .state-label{color:var(--red)}
+  .state-proposed{background:rgba(29,185,84,.07);border:1px solid rgba(29,185,84,.2)}
+  .state-proposed .state-label{color:var(--green)}
+  .impact-text{font-size:12px;color:var(--dim);font-style:italic}
+  .impact-text span{color:var(--accent-soft)}
+
+  /* Recommend number badge */
+  .rec-badge{width:36px;height:36px;border-radius:8px;background:var(--accent-glow);border:1px solid rgba(108,99,255,.27);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:13px;color:var(--accent-soft);flex-shrink:0}
+  .rec-header{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+  .rec-title{font-size:16px;font-weight:700;font-family:'Syne',sans-serif;padding-top:8px}
+
+  /* Flow */
+  .flow-wrap{overflow-x:auto}
+  .flow-row{display:flex;align-items:flex-start;gap:0;min-width:500px;padding-bottom:12px}
+  .flow-step{text-align:center;min-width:90px}
+  .flow-circle{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(157,151,255,.13));border:2px solid rgba(108,99,255,.4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent-soft);font-family:'Space Mono',monospace;margin:0 auto 8px;letter-spacing:.04em}
+  .flow-label{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+  .flow-desc{font-size:10px;color:var(--dim);line-height:1.4}
+  .flow-arrow{font-size:18px;color:var(--border);padding:0 4px;padding-bottom:20px;flex-shrink:0}
+
+  /* Metric bars */
+  .metric-row{margin-bottom:16px}
+  .metric-top{display:flex;justify-content:space-between;margin-bottom:6px}
+  .metric-name{font-size:13px;color:var(--muted)}
+  .metric-vals{font-size:12px;font-family:'Space Mono',monospace;color:var(--accent-soft)}
+  .metric-vals span{color:var(--green)}
+  .metric-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+  .metric-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--green))}
+
+  /* Divider rows */
+  .table-row{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap}
+  .table-row:last-child{border-bottom:none}
+  .row-key{font-size:13px;font-weight:600;color:var(--text);min-width:180px}
+  .row-val{font-size:12px;color:var(--muted);flex:1}
+
+  /* Footer callout */
+  .footer-callout{margin-top:24px;padding:20px;border-radius:12px;border:1px solid rgba(108,99,255,.27);background:var(--accent-glow);text-align:center}
+
+  /* Tabs */
+  .tab-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .tab-chip{text-align:center;padding:12px 8px;border-radius:8px;font-size:12px;font-weight:600}
+
+  /* Section panels */
+  .section-panel{display:none}
+  .section-panel.active{display:block}
+
+  /* Strength/weakness list */
+  .sw-item{font-size:13px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border);line-height:1.5}
+  .sw-item:last-child{border-bottom:none}
+
+  /* Score card */
+  .score-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .score-num{font-size:18px;font-weight:800;font-family:'Space Mono',monospace}
+  .score-bar-track{height:4px;background:var(--border);border-radius:2px;margin-bottom:10px;overflow:hidden}
+  .score-bar-fill{height:100%;border-radius:2px}
+
+  /* Summary findings */
+  .finding-row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .finding-row:last-child{border-bottom:none}
+  .finding-text{font-size:13px;color:var(--muted);line-height:1.6;padding-top:2px}
+
+  @media(max-width:600px){
+    .grid-2,.grid-3,.before-after{grid-template-columns:1fr}
+    .header{padding:24px 16px}
+    .main{padding:24px 16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-eyebrow">UX Case Study · Internship Submission · 2026</div>
+      <h1 class="header-title">Spotify Mobile App</h1>
+      <div class="header-sub">A Comprehensive UX Evaluation &amp; Redesign Proposal</div>
+    </div>
+    <div>
+      <span class="tag" style="background:rgba(108,99,255,.13);color:#6C63FF;border:1px solid rgba(108,99,255,.27)">Mobile UX</span>
+      <span class="tag" style="background:rgba(29,185,84,.13);color:#1DB954;border:1px solid rgba(29,185,84,.27)">Music Streaming</span>
+      <span class="tag" style="background:rgba(245,158,11,.13);color:#F59E0B;border:1px solid rgba(245,158,11,.27)">Accessibility</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Nav -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('intro',this)">01 — Introduction</button>
+    <button class="nav-btn" onclick="showSection('userflow',this)">02 — User Flow</button>
+    <button class="nav-btn" onclick="showSection('navigation',this)">03 — Navigation &amp; Interaction</button>
+    <button class="nav-btn" onclick="showSection('usability',this)">04 — Usability Issues</button>
+    <button class="nav-btn" onclick="showSection('recommendations',this)">05 — UX Recommendations</button>
+    <button class="nav-btn" onclick="showSection('impact',this)">06 — Expected Impact</button>
+    <button class="nav-btn" onclick="showSection('conclusion',this)">07 — Conclusion</button>
+  </div>
+
+  <!-- ── SECTION 1: Introduction ── -->
+  <div id="intro" class="section-panel active">
+    <div class="section-eyebrow">SECTION 01</div>
+    <h2 class="section-title">Introduction to the Product</h2>
+    <div class="section-bar"></div>
+
+    <div class="card card-gradient" style="margin-bottom:24px">
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+        <div style="width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,#1DB954,#1AA34A);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0">🎵</div>
+        <div style="flex:1">
+          <h3 style="margin:0 0 8px;font-size:20px">Spotify — Music for Everyone</h3>
+          <p style="margin:0;color:var(--muted);line-height:1.7;font-size:14px">Spotify is the world's leading audio streaming platform, serving over 600 million active users across 180+ markets. The mobile application (iOS &amp; Android) is the primary touchpoint for most listeners, enabling music discovery, podcast consumption, playlist curation, and social sharing.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card" style="text-align:center"><div class="stat-val">600M+</div><div class="stat-label">Active Users</div><div class="stat-sub">Globally</div></div>
+      <div class="card" style="text-align:center"><div class="stat-val">100M+</div><div class="stat-label">Songs Available</div><div class="stat-sub">Audio tracks</div></div>
+      <div class="card" style="text-align:center"><div class="stat-val">5M+</div><div class="stat-label">Podcasts</div><div class="stat-sub">Shows</div></div>
+      <div class="card" style="text-align:center"><div class="stat-val">31%</div><div class="stat-label">Market Share</div><div class="stat-sub">Streaming</div></div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin:0 0 12px;font-family:'Syne',sans-serif;color:var(--accent-soft)">Scope of Analysis</h4>
+      <p style="margin:0 0 12px;color:var(--muted);line-height:1.7;font-size:14px">This case study evaluates the Spotify mobile application (v8.x) on iOS and Android. The evaluation focuses on four primary user journeys: discovering new music, managing playlists, podcast navigation, and social/friend activity features. The analysis applies established UX frameworks including Nielsen's 10 Usability Heuristics, Fitts's Law, and WCAG 2.1 accessibility guidelines.</p>
+      <span class="tag" style="background:rgba(108,99,255,.13);color:#6C63FF;border:1px solid rgba(108,99,255,.27)">Heuristic Evaluation</span>
+      <span class="tag" style="background:rgba(29,185,84,.13);color:#1DB954;border:1px solid rgba(29,185,84,.27)">Task Analysis</span>
+      <span class="tag" style="background:rgba(245,158,11,.13);color:#F59E0B;border:1px solid rgba(245,158,11,.27)">Accessibility Audit</span>
+      <span class="tag" style="background:rgba(236,72,153,.13);color:#EC4899;border:1px solid rgba(236,72,153,.27)">Cognitive Load</span>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: User Flow ── -->
+  <div id="userflow" class="section-panel">
+    <div class="section-eyebrow">SECTION 02</div>
+    <h2 class="section-title">User Flow Analysis</h2>
+    <div class="section-bar"></div>
+
+    <div class="card" style="margin-bottom:24px">
+      <h4 style="margin:0 0 20px;font-family:'Syne',sans-serif;color:var(--accent-soft);font-size:15px">Primary Flow: Song Discovery → Playback → Save</h4>
+      <div class="flow-wrap">
+        <div class="flow-row">
+          <div class="flow-step"><div class="flow-circle">APP</div><div class="flow-label">Launch</div><div class="flow-desc">Home feed loads</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-circle">SEA</div><div class="flow-label">Search / Browse</div><div class="flow-desc">Keyword or genre</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-circle">RES</div><div class="flow-label">Results</div><div class="flow-desc">Tracks, artists</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-circle">PLY</div><div class="flow-label">Playback</div><div class="flow-desc">Now Playing screen</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-circle">SAV</div><div class="flow-label">Save</div><div class="flow-desc">Like / Add to playlist</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="margin:0 0 12px;color:var(--green);font-family:'Syne',sans-serif;font-size:14px">✓ Flow Strengths</h4>
+        <div class="sw-item">One-tap access to recently played content from Home</div>
+        <div class="sw-item">Persistent mini-player ensures playback is never interrupted</div>
+        <div class="sw-item">Cross-type search (tracks, podcasts, playlists) in single view</div>
+        <div class="sw-item">Offline mode transitions are seamless and clearly signposted</div>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 12px;color:var(--red);font-family:'Syne',sans-serif;font-size:14px">✗ Flow Friction Points</h4>
+        <div class="sw-item">Adding to playlist requires 3–4 taps with no quick shortcut</div>
+        <div class="sw-item">Podcast &amp; music feeds share the same Home, causing cognitive overload</div>
+        <div class="sw-item">No persistent 'undo' when accidentally removing a saved song</div>
+        <div class="sw-item">Crossfade &amp; audio quality settings buried 4 levels deep in Settings</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin:0 0 12px;font-family:'Syne',sans-serif;color:var(--accent-soft)">Information Architecture Overview</h4>
+      <p style="margin:0 0 12px;color:var(--muted);line-height:1.7;font-size:14px">Spotify uses a flat, tab-based IA with five primary tabs: Home, Search, Your Library, Premium (or Plus), and a persistent mini-player. The shallow hierarchy aids discoverability for casual users, but power users encounter friction when managing large libraries. The "Your Library" section mixes playlists, albums, podcasts, and artists into a single undifferentiated list.</p>
+      <div class="tab-row">
+        <div class="tab-chip" style="background:rgba(108,99,255,.13);border:1px solid rgba(108,99,255,.27);color:var(--accent-soft)">Home</div>
+        <div class="tab-chip" style="background:rgba(108,99,255,.13);border:1px solid rgba(108,99,255,.27);color:var(--accent-soft)">Search</div>
+        <div class="tab-chip" style="background:rgba(108,99,255,.13);border:1px solid rgba(108,99,255,.27);color:var(--accent-soft)">Library</div>
+        <div class="tab-chip" style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);color:var(--amber)">Premium</div>
+        <div class="tab-chip" style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);color:var(--amber)">Profile</div>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-top:8px;font-style:italic">Blue = core navigation · Amber = commercial / contextual tabs</div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: Navigation ── -->
+  <div id="navigation" class="section-panel">
+    <div class="section-eyebrow">SECTION 03</div>
+    <h2 class="section-title">Navigation &amp; Interaction Analysis</h2>
+    <div class="section-bar"></div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="score-top"><span style="font-weight:700;font-size:14px;font-family:'Syne',sans-serif">Gesture Support</span><span class="score-num" style="color:var(--green)">78</span></div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:78%;background:var(--green)"></div></div>
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.6">Swipe-to-dismiss on tracks, swipe-up for Now Playing. Missing: swipe-back consistency on Android (non-standard navigation behavior).</p>
+      </div>
+      <div class="card">
+        <div class="score-top"><span style="font-weight:700;font-size:14px;font-family:'Syne',sans-serif">Touch Target Compliance</span><span class="score-num" style="color:var(--red)">52</span></div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:52%;background:var(--red)"></div></div>
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.6">Many secondary action icons (Like, Add, Share in lists) fall below the 44×44pt minimum recommended by Apple HIG and Material Design.</p>
+      </div>
+      <div class="card">
+        <div class="score-top"><span style="font-weight:700;font-size:14px;font-family:'Syne',sans-serif">Visual Hierarchy</span><span class="score-num" style="color:var(--amber)">71</span></div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:71%;background:var(--amber)"></div></div>
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.6">Album art dominates appropriately. Action buttons compete visually — the 'shuffle' and 'heart' icons have near-identical visual weight.</p>
+      </div>
+      <div class="card">
+        <div class="score-top"><span style="font-weight:700;font-size:14px;font-family:'Syne',sans-serif">Feedback &amp; State</span><span class="score-num" style="color:var(--amber)">65</span></div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:65%;background:var(--amber)"></div></div>
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.6">Like button animation is satisfying. Queue additions provide no visual confirmation. Error states for failed playback are too subtle.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin:0 0 16px;font-family:'Syne',sans-serif;color:var(--accent-soft)">Interaction Pattern Assessment</h4>
+      <div class="table-row"><span class="row-key">Long-press context menu</span><span class="
